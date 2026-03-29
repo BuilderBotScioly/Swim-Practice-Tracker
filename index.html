@@ -6,19 +6,18 @@
   <title>Swim Progress Tracker</title>
   <style>
     :root {
-      --bg: #08101d;
-      --panel: #101827;
-      --panel-2: #182235;
-      --card: #0d1524;
-      --text: #ecf3ff;
-      --muted: #9fb0c8;
-      --accent: #4cc9ff;
-      --accent-2: #38d27a;
-      --danger: #ff5d5d;
-      --border: #2a3950;
-      --shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      --bg: #08121f;
+      --panel: #0f1b2d;
+      --panel-2: #13233a;
+      --card: #102038;
+      --text: #eef6ff;
+      --muted: #a9bdd6;
+      --line: #28415f;
+      --blue: #58c4ff;
+      --green: #4ade80;
+      --red: #ff6b6b;
       --radius: 18px;
-      --tap: 52px;
+      --shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
     }
 
     * {
@@ -29,54 +28,42 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: linear-gradient(180deg, #0a1221 0%, #08101d 100%);
+      background: linear-gradient(180deg, #07111d 0%, #0a1625 100%);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
       min-height: 100%;
     }
 
     body {
       padding:
-        calc(env(safe-area-inset-top) + 8px)
-        0
-        calc(env(safe-area-inset-bottom) + 18px)
-        0;
+        max(14px, env(safe-area-inset-top))
+        14px
+        max(18px, env(safe-area-inset-bottom))
+        14px;
     }
 
     .hidden { display: none !important; }
 
-    .container {
+    .app {
       width: 100%;
-      max-width: 720px;
+      max-width: 480px;
       margin: 0 auto;
-      padding: 12px;
     }
 
     .screen {
-      min-height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
+      width: 100%;
     }
 
     .panel {
-      width: 100%;
-      background: rgba(16, 24, 39, 0.98);
-      border: 1px solid var(--border);
-      border-radius: 22px;
+      background: rgba(15, 27, 45, 0.98);
+      border: 1px solid var(--line);
+      border-radius: 24px;
       box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-
-    .login-card {
-      max-width: 420px;
-      padding: 20px;
+      padding: 18px;
     }
 
     h1, h2, h3 {
       margin: 0 0 10px;
-      color: white;
       line-height: 1.15;
     }
 
@@ -89,896 +76,793 @@
     }
 
     h3 {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
     }
 
-    .subtitle, .small, .footer-note, .time-help {
-      color: var(--muted);
+    p {
+      margin: 0;
       line-height: 1.4;
     }
 
-    .subtitle {
-      margin: 0 0 16px;
-      font-size: 0.98rem;
+    .muted {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .space-top {
+      margin-top: 16px;
+    }
+
+    .space-top-lg {
+      margin-top: 22px;
+    }
+
+    .button, button {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 16px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.06s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #032033;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #062713;
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: white;
+    }
+
+    .btn-dark {
+      background: #1a2d48;
+      color: white;
+      border: 1px solid #35506f;
+    }
+
+    .btn-user {
+      background: linear-gradient(180deg, #18304e 0%, #13273f 100%);
+      color: white;
+      border: 1px solid #35506f;
+      min-height: 60px;
+      font-size: 1.02rem;
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .two-col {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
     }
 
     label {
       display: block;
-      margin: 14px 0 8px;
+      margin: 0 0 8px;
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
     }
 
-    input,
-    select,
-    button {
-      font: inherit;
-    }
-
-    input[type="text"],
-    input[type="password"],
-    input[type="date"],
-    input[type="number"],
-    select {
+    input, select {
       width: 100%;
-      min-height: var(--tap);
-      padding: 14px 15px;
+      border: 1px solid #37516f;
+      background: #0b1627;
+      color: white;
       border-radius: 14px;
-      border: 1px solid var(--border);
-      background: #0a1220;
-      color: var(--text);
+      padding: 13px 14px;
+      font: inherit;
       outline: none;
-      font-size: 16px;
-    }
-
-    input::placeholder {
-      color: #8192ab;
-    }
-
-    button {
-      min-height: var(--tap);
-      border: none;
-      border-radius: 14px;
-      padding: 14px 16px;
-      cursor: pointer;
-      font-weight: 800;
-      font-size: 1rem;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #042033;
-    }
-
-    .btn-secondary {
-      background: #2563eb;
-      color: white;
-    }
-
-    .btn-success {
-      background: var(--accent-2);
-      color: #052313;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: white;
-    }
-
-    .btn-muted {
-      background: #334155;
-      color: white;
-    }
-
-    .row {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
     }
 
     .topbar {
       display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 18px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
-    .dashboard-wrap,
-    .event-page {
-      padding: 14px;
+    .topbar .title-wrap {
+      min-width: 0;
     }
 
-    .group-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      margin-top: 16px;
+    .topbar h1, .topbar h2 {
+      margin-bottom: 4px;
     }
 
-    .group-card,
-    .stat-card,
-    .chart-box,
-    .form-card,
-    table,
-    .danger-zone {
-      background: rgba(13, 21, 36, 0.98);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+    .event-group {
+      margin-top: 14px;
     }
 
-    .group-card,
-    .stat-card,
-    .chart-box,
-    .form-card,
-    .danger-zone {
-      padding: 14px;
-    }
-
-    .group-title {
+    .event-group-title {
+      font-size: 1rem;
       margin-bottom: 10px;
+      color: #cfe8ff;
     }
 
-    .button-list {
-      display: flex;
-      flex-direction: column;
+    .event-list {
+      display: grid;
       gap: 10px;
     }
 
     .event-btn {
-      width: 100%;
-      text-align: left;
-      background: #172338;
+      background: #162942;
       color: white;
-      border: 1px solid #30415d;
-      min-height: 52px;
-      padding: 14px 16px;
-      border-radius: 14px;
+      border: 1px solid #34516f;
+      text-align: left;
+      padding: 14px 15px;
+      border-radius: 16px;
       font-weight: 700;
     }
 
-    .toolbar {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin: 16px 0;
-    }
-
-    .toolbar button {
-      width: 100%;
-    }
-
     .best-time {
-      font-size: 1.7rem;
-      font-weight: 900;
-      color: #7dd3fc;
-      margin-top: 6px;
-      word-break: break-word;
+      font-size: 2rem;
+      font-weight: 800;
+      color: #88dcff;
+      margin-top: 8px;
     }
 
-    .chart-box {
+    .chart-wrap {
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     canvas {
       display: block;
       width: 100%;
       height: auto;
-      background: #08111f;
+      background: #091423;
+      border: 1px solid #223a57;
       border-radius: 14px;
-      border: 1px solid #223148;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      background: rgba(13, 21, 36, 0.98);
-      margin-bottom: 18px;
     }
 
     table {
       width: 100%;
-      min-width: 420px;
-      border: none;
-      border-radius: 0;
-      margin: 0;
-      overflow: visible;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+      font-size: 0.92rem;
     }
 
     th, td {
-      padding: 12px 10px;
-      border-bottom: 1px solid #243244;
+      padding: 10px 8px;
+      border-bottom: 1px solid #243c58;
       text-align: left;
-      font-size: 0.95rem;
-      white-space: nowrap;
     }
 
     th {
-      background: #0d1a2c;
-      position: sticky;
-      top: 0;
-      z-index: 1;
+      color: #d8ecff;
+      background: #102037;
+      font-size: 0.9rem;
     }
 
     tr:last-child td {
       border-bottom: none;
     }
 
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
     .message {
+      min-height: 20px;
       margin-top: 10px;
-      min-height: 22px;
+      font-size: 0.95rem;
       font-weight: 700;
     }
 
-    .success { color: #57e58e; }
-    .error { color: #ff8d8d; }
+    .success { color: #74f0a1; }
+    .error { color: #ff8a8a; }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
 
     .pill {
-      display: inline-block;
-      background: #0a1220;
-      border: 1px solid var(--border);
-      color: #d5e0ef;
+      background: #0b1627;
+      border: 1px solid #35506f;
+      color: #d9ebff;
       border-radius: 999px;
-      padding: 8px 12px;
-      margin: 6px 8px 0 0;
-      font-size: 0.9rem;
+      padding: 7px 12px;
+      font-size: 0.88rem;
     }
 
-    .footer-note {
-      margin-top: 16px;
-      font-size: 0.92rem;
-    }
-
-    .danger-zone {
-      border-color: rgba(255, 93, 93, 0.45);
-      background: rgba(127, 29, 29, 0.18);
-      margin-top: 22px;
-    }
-
-    .muted-box {
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-      padding: 12px;
+    .small {
+      font-size: 0.88rem;
       color: var(--muted);
-      margin-top: 10px;
-      font-size: 0.94rem;
     }
 
-    .sticky-actions {
-      position: sticky;
-      bottom: calc(env(safe-area-inset-bottom) + 8px);
-      z-index: 5;
-      background: linear-gradient(180deg, rgba(8,16,29,0) 0%, rgba(8,16,29,0.92) 28%);
-      padding-top: 12px;
-      margin-top: 10px;
-    }
-
-    @media (min-width: 700px) {
-      .container {
-        padding: 18px;
-      }
-
-      .dashboard-wrap,
-      .event-page {
-        padding: 20px;
-      }
-
-      .topbar {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      .row {
-        flex-direction: row;
-        flex-wrap: wrap;
-      }
-
-      .row > * {
-        flex: 1 1 220px;
-      }
-
-      .toolbar {
-        flex-direction: row;
-        flex-wrap: wrap;
-      }
-
-      .toolbar button {
-        width: auto;
-      }
-
-      .group-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .best-time {
-        font-size: 2rem;
+    @media (max-width: 360px) {
+      .two-col {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
-  <section id="loginScreen" class="screen">
-    <div class="panel login-card">
-      <h1>Swim Progress Tracker</h1>
-      <p class="subtitle">Enter your username and password to continue.</p>
+  <div class="app">
 
-      <label for="username">Username</label>
-      <input id="username" type="text" placeholder="Username" autocapitalize="none" />
+    <!-- LOGIN -->
+    <section id="loginScreen" class="screen">
+      <div class="panel">
+        <h1>Swim Progress Tracker</h1>
+        <p class="muted">Choose a user to enter the tracker.</p>
 
-      <label for="password">Password</label>
-      <input id="password" type="password" placeholder="Password" autocapitalize="none" />
+        <div id="userButtons" class="stack space-top"></div>
 
-      <div style="margin-top:18px;">
-        <button class="btn-primary" style="width:100%;" onclick="login()">Log In</button>
+        <div class="card space-top-lg">
+          <h3>Add more users</h3>
+          <p class="small">Edit the <b>users</b> list in the code to add more buttons.</p>
+        </div>
       </div>
+    </section>
 
-      <div id="loginMessage" class="message"></div>
-      <div class="footer-note">Username: <b>Harvey</b> | Password: <b>Disco</b></div>
-    </div>
-  </section>
-
-  <section id="dashboardScreen" class="hidden">
-    <div class="container">
-      <div class="panel dashboard-wrap">
+    <!-- DASHBOARD -->
+    <section id="dashboardScreen" class="screen hidden">
+      <div class="panel">
         <div class="topbar">
-          <div>
-            <h1 style="margin-bottom:6px;">Your Swim Events</h1>
-            <div class="small">Tap an event to see your best time, graph, and entries.</div>
+          <div class="title-wrap">
+            <h2 id="welcomeText">Events</h2>
+            <p class="muted">Pick an event or add a new one.</p>
           </div>
-          <div class="row" style="width:100%;">
-            <button class="btn-secondary" onclick="showAddEventForm()">Add New Event</button>
-            <button class="btn-muted" onclick="logout()">Log Out</button>
-          </div>
+          <button class="btn-dark" style="width:auto;padding:10px 14px;" onclick="logout()">Log Out</button>
         </div>
 
-        <div id="addEventBox" class="form-card hidden">
-          <h3>Add New Stroke + Distance</h3>
-          <div class="row">
+        <div class="card">
+          <h3>Add New Event</h3>
+
+          <div class="stack space-top">
             <div>
               <label for="strokeSelect">Stroke</label>
               <select id="strokeSelect"></select>
             </div>
+
             <div>
               <label for="distanceSelect">Distance</label>
               <select id="distanceSelect"></select>
             </div>
-          </div>
 
-          <div class="row" style="margin-top:12px;">
             <div>
               <label for="newDistanceInput">Add more distances</label>
               <input id="newDistanceInput" type="text" placeholder="Example: 400 yards" />
             </div>
           </div>
 
-          <div class="toolbar">
-            <button class="btn-success" onclick="addDistanceOption()">Add Distance To Dropdown</button>
-            <button class="btn-primary" onclick="createEvent()">OK - Create Event</button>
-            <button class="btn-muted" onclick="hideAddEventForm()">Cancel</button>
+          <div class="two-col space-top">
+            <button class="btn-green" onclick="addDistanceOption()">Add Distance</button>
+            <button class="btn-blue" onclick="createEvent()">Create Event</button>
           </div>
 
-          <div id="distanceList" class="small"></div>
+          <div id="distanceList" class="pill-list"></div>
           <div id="addEventMessage" class="message"></div>
         </div>
 
-        <div class="group-grid" id="groupsContainer"></div>
+        <div id="groupsContainer" class="space-top-lg"></div>
 
-        <div class="danger-zone">
-          <h3 style="margin-bottom:8px;">Delete All Data</h3>
-          <div class="small">This removes every event, every entry, and every extra distance saved in this browser.</div>
-          <div class="toolbar">
-            <button class="btn-danger" onclick="deleteAllData()">Delete All Data</button>
-          </div>
+        <div class="card space-top-lg">
+          <h3>Delete All Data</h3>
+          <p class="small">This deletes everything for the current user on this device.</p>
+          <button class="btn-red space-top" onclick="deleteAllData()">Delete All Data</button>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="eventScreen" class="hidden">
-    <div class="container">
-      <div class="panel event-page">
+    <!-- EVENT PAGE -->
+    <section id="eventScreen" class="screen hidden">
+      <div class="panel">
         <div class="topbar">
-          <div>
-            <h1 id="eventTitle" style="margin-bottom:6px;">Event</h1>
-            <div class="small" id="eventSubtitle"></div>
+          <div class="title-wrap">
+            <h2 id="eventTitle">Event</h2>
+            <p id="eventSubtitle" class="muted"></p>
           </div>
-          <div class="row" style="width:100%;">
-            <button class="btn-muted" onclick="goBackToDashboard()">Back</button>
-          </div>
+          <button class="btn-dark" style="width:auto;padding:10px 14px;" onclick="goBackToDashboard()">Back</button>
         </div>
 
-        <div class="stat-card">
+        <div class="card">
           <h3>Your Best Time</h3>
           <div id="bestTimeDisplay" class="best-time">No times yet</div>
         </div>
 
-        <div class="chart-box">
+        <div class="card space-top">
           <h3>Progress Graph</h3>
-          <canvas id="progressChart" width="700" height="300"></canvas>
-          <div class="muted-box">Lower times are better. Points are shown in date order.</div>
+          <div class="chart-wrap space-top">
+            <canvas id="progressChart" width="420" height="240"></canvas>
+          </div>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Time</th>
-                <th>Seconds</th>
-              </tr>
-            </thead>
-            <tbody id="entriesTableBody"></tbody>
-          </table>
+        <div class="card space-top">
+          <h3>All Entries</h3>
+          <div class="table-wrap space-top">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="entriesTableBody"></tbody>
+            </table>
+          </div>
         </div>
 
-        <div class="form-card">
-          <h3>Add New Entry</h3>
-          <div class="row">
+        <div class="card space-top">
+          <h3>Add New Time</h3>
+          <div class="stack space-top">
             <div>
               <label for="entryDate">Date</label>
               <input id="entryDate" type="date" />
             </div>
             <div>
               <label for="entryTime">Time</label>
-              <input id="entryTime" type="text" placeholder="Example: 32.45 or 1:08.22" />
-              <div class="time-help">Use seconds like 32.45 or minutes:seconds like 1:08.22</div>
+              <input id="entryTime" type="text" placeholder="Example: 29.84 or 1:12.43" />
+              <div class="small" style="margin-top:6px;">Use seconds like 29.84 or minutes:seconds like 1:12.43</div>
             </div>
           </div>
 
-          <div class="sticky-actions">
-            <div class="toolbar" style="margin-bottom:0;">
-              <button class="btn-primary" onclick="addEntry()">Save Entry</button>
-            </div>
-          </div>
-
+          <button class="btn-blue space-top" onclick="addEntry()">Save Time</button>
           <div id="entryMessage" class="message"></div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <script>
-    const STORAGE_KEY = "swimTrackerData_v2";
-    const LOGIN_USER = "Harvey";
-    const LOGIN_PASS = "Disco";
+    // Add more users here
+    const users = ["Harvey", "Mum", "Dad", "Coach"];
 
-    const defaultData = {
-      loggedIn: false,
-      distances: ["50 yards", "100 yards", "200 yards"],
-      events: [
-        { id: makeId(), stroke: "Freestyle", distance: "50 yards", entries: [] },
-        { id: makeId(), stroke: "Freestyle", distance: "100 yards", entries: [] },
-        { id: makeId(), stroke: "Backstroke", distance: "50 yards", entries: [] },
-        { id: makeId(), stroke: "Backstroke", distance: "100 yards", entries: [] },
-        { id: makeId(), stroke: "Breaststroke", distance: "50 yards", entries: [] },
-        { id: makeId(), stroke: "Breaststroke", distance: "100 yards", entries: [] },
-        { id: makeId(), stroke: "Butterfly", distance: "50 yards", entries: [] },
-        { id: makeId(), stroke: "Butterfly", distance: "100 yards", entries: [] },
-        { id: makeId(), stroke: "IM", distance: "200 IM", entries: [], special: true }
-      ]
-    };
+    const defaultStrokes = ["Freestyle", "Backstroke", "Breaststroke", "Butterfly"];
+    const defaultDistances = ["50 yards", "100 yards", "200 yards"];
+    const specialEvent = { id: "IM|200 IM", stroke: "IM", distance: "200 IM", label: "200 IM", special: true };
 
-    const strokes = ["Freestyle", "Backstroke", "Breaststroke", "Butterfly"];
-    let appData = loadData();
+    let currentUser = "";
     let currentEventId = null;
 
-    function makeId() {
-      return "id_" + Math.random().toString(36).slice(2, 11);
+    function getStorageKey(name) {
+      return `swimTracker_${currentUser}_${name}`;
     }
 
-    function loadData() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
-        return JSON.parse(JSON.stringify(defaultData));
+    function getData() {
+      const data = localStorage.getItem(getStorageKey("data"));
+      return data ? JSON.parse(data) : { distances: [...defaultDistances], events: [], entries: {} };
+    }
+
+    function saveData(data) {
+      localStorage.setItem(getStorageKey("data"), JSON.stringify(data));
+    }
+
+    function ensureDefaults() {
+      const data = getData();
+
+      for (const d of defaultDistances) {
+        if (!data.distances.includes(d)) data.distances.push(d);
       }
 
-      try {
-        const parsed = JSON.parse(saved);
+      const neededEvents = [];
 
-        if (!Array.isArray(parsed.distances)) parsed.distances = [...defaultData.distances];
-        if (!Array.isArray(parsed.events)) parsed.events = [...defaultData.events];
-        if (typeof parsed.loggedIn !== "boolean") parsed.loggedIn = false;
-
-        return parsed;
-      } catch {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
-        return JSON.parse(JSON.stringify(defaultData));
+      for (const stroke of defaultStrokes) {
+        neededEvents.push({ stroke, distance: "50 yards", label: `${stroke} 50 yards` });
+        neededEvents.push({ stroke, distance: "100 yards", label: `${stroke} 100 yards` });
       }
+
+      neededEvents.push({ ...specialEvent });
+
+      neededEvents.forEach(evt => {
+        const id = `${evt.stroke}|${evt.distance}`;
+        if (!data.events.find(e => e.id === id)) {
+          data.events.push({
+            id,
+            stroke: evt.stroke,
+            distance: evt.distance,
+            label: evt.label || `${evt.stroke} ${evt.distance}`,
+            special: !!evt.special
+          });
+        }
+      });
+
+      saveData(data);
     }
 
-    function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    function renderUserButtons() {
+      const wrap = document.getElementById("userButtons");
+      wrap.innerHTML = "";
+
+      users.forEach(user => {
+        const btn = document.createElement("button");
+        btn.className = "btn-user";
+        btn.textContent = user;
+        btn.onclick = () => selectUser(user);
+        wrap.appendChild(btn);
+      });
     }
 
-    function showScreen(screenId) {
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("dashboardScreen").classList.add("hidden");
-      document.getElementById("eventScreen").classList.add("hidden");
-      document.getElementById(screenId).classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function login() {
-      const username = document.getElementById("username").value.trim();
-      const password = document.getElementById("password").value.trim();
-      const msg = document.getElementById("loginMessage");
-
-      if (username === LOGIN_USER && password === LOGIN_PASS) {
-        appData.loggedIn = true;
-        saveData();
-        msg.textContent = "";
-        renderDashboard();
-        showScreen("dashboardScreen");
-      } else {
-        msg.textContent = "Incorrect username or password.";
-        msg.className = "message error";
-      }
+    function selectUser(user) {
+      currentUser = user;
+      ensureDefaults();
+      document.getElementById("welcomeText").textContent = `${user}'s Events`;
+      renderDistanceOptions();
+      renderGroups();
+      showScreen("dashboardScreen");
     }
 
     function logout() {
-      appData.loggedIn = false;
-      saveData();
-      document.getElementById("password").value = "";
+      currentUser = "";
+      currentEventId = null;
       showScreen("loginScreen");
     }
 
-    function showAddEventForm() {
-      document.getElementById("addEventBox").classList.remove("hidden");
-      populateStrokeSelect();
-      populateDistanceSelect();
-      renderDistancePills();
-      document.getElementById("addEventMessage").textContent = "";
-    }
-
-    function hideAddEventForm() {
-      document.getElementById("addEventBox").classList.add("hidden");
-      document.getElementById("newDistanceInput").value = "";
-      document.getElementById("addEventMessage").textContent = "";
-    }
-
-    function populateStrokeSelect() {
-      const select = document.getElementById("strokeSelect");
-      select.innerHTML = "";
-      strokes.forEach(stroke => {
-        const option = document.createElement("option");
-        option.value = stroke;
-        option.textContent = stroke;
-        select.appendChild(option);
+    function showScreen(id) {
+      ["loginScreen", "dashboardScreen", "eventScreen"].forEach(screenId => {
+        document.getElementById(screenId).classList.add("hidden");
       });
+      document.getElementById(id).classList.remove("hidden");
     }
 
-    function populateDistanceSelect() {
-      const select = document.getElementById("distanceSelect");
-      select.innerHTML = "";
-      appData.distances.forEach(distance => {
-        const option = document.createElement("option");
-        option.value = distance;
-        option.textContent = distance;
-        select.appendChild(option);
-      });
-    }
+    function renderDistanceOptions() {
+      const data = getData();
+      const strokeSelect = document.getElementById("strokeSelect");
+      const distanceSelect = document.getElementById("distanceSelect");
+      const distanceList = document.getElementById("distanceList");
 
-    function renderDistancePills() {
-      const list = document.getElementById("distanceList");
-      list.innerHTML = '<div style="margin-top:8px;">Current distances:</div>' +
-        appData.distances.map(d => `<span class="pill">${escapeHtml(d)}</span>`).join("");
+      strokeSelect.innerHTML = defaultStrokes
+        .map(s => `<option value="${s}">${s}</option>`)
+        .join("");
+
+      distanceSelect.innerHTML = data.distances
+        .map(d => `<option value="${d}">${d}</option>`)
+        .join("");
+
+      distanceList.innerHTML = data.distances.map(d => `<div class="pill">${d}</div>`).join("");
     }
 
     function addDistanceOption() {
       const input = document.getElementById("newDistanceInput");
-      const value = input.value.trim();
       const msg = document.getElementById("addEventMessage");
+      const value = input.value.trim();
 
       if (!value) {
-        msg.textContent = "Please enter a distance first.";
         msg.className = "message error";
+        msg.textContent = "Type a distance first.";
         return;
       }
 
-      const exists = appData.distances.some(d => d.toLowerCase() === value.toLowerCase());
-      if (exists) {
+      const data = getData();
+      if (data.distances.includes(value)) {
+        msg.className = "message error";
         msg.textContent = "That distance is already in the dropdown.";
-        msg.className = "message error";
         return;
       }
 
-      appData.distances.push(value);
-      saveData();
-      populateDistanceSelect();
-      renderDistancePills();
+      data.distances.push(value);
+      saveData(data);
       input.value = "";
-      msg.textContent = "Distance added.";
+      renderDistanceOptions();
+
       msg.className = "message success";
+      msg.textContent = "Distance added.";
     }
 
     function createEvent() {
       const stroke = document.getElementById("strokeSelect").value;
       const distance = document.getElementById("distanceSelect").value;
       const msg = document.getElementById("addEventMessage");
+      const id = `${stroke}|${distance}`;
+      const data = getData();
 
-      const exists = appData.events.some(
-        e => !e.special &&
-        e.stroke.toLowerCase() === stroke.toLowerCase() &&
-        e.distance.toLowerCase() === distance.toLowerCase()
-      );
-
-      if (exists) {
-        msg.textContent = "That event already exists.";
+      if (data.events.find(e => e.id === id)) {
         msg.className = "message error";
+        msg.textContent = "That event already exists.";
         return;
       }
 
-      appData.events.push({
-        id: makeId(),
+      data.events.push({
+        id,
         stroke,
         distance,
-        entries: []
+        label: `${stroke} ${distance}`,
+        special: false
       });
 
-      saveData();
-      renderDashboard();
-      msg.textContent = "Event created.";
+      saveData(data);
+      renderGroups();
+
       msg.className = "message success";
+      msg.textContent = "Event created.";
     }
 
-    function renderDashboard() {
+    function renderGroups() {
+      const data = getData();
       const container = document.getElementById("groupsContainer");
-      container.innerHTML = "";
 
-      strokes.forEach(stroke => {
-        const events = appData.events
-          .filter(e => !e.special && e.stroke === stroke)
-          .sort((a, b) => compareDistance(a.distance, b.distance));
+      const normalGroups = {};
+      defaultStrokes.forEach(s => normalGroups[s] = []);
 
-        const card = document.createElement("div");
-        card.className = "group-card";
+      const specials = [];
 
-        const title = document.createElement("h3");
-        title.className = "group-title";
-        title.textContent = stroke;
-        card.appendChild(title);
-
-        const list = document.createElement("div");
-        list.className = "button-list";
-
-        if (events.length === 0) {
-          const empty = document.createElement("div");
-          empty.className = "small";
-          empty.textContent = "No events yet.";
-          list.appendChild(empty);
+      data.events.forEach(event => {
+        if (event.special || event.stroke === "IM") {
+          specials.push(event);
         } else {
-          events.forEach(event => {
-            const btn = document.createElement("button");
-            btn.className = "event-btn";
-            const best = getBestTime(event);
-            btn.innerHTML = `<div>${escapeHtml(event.distance)}</div><div class="small">Best: ${best || "No times yet"}</div>`;
-            btn.onclick = () => openEvent(event.id);
-            list.appendChild(btn);
-          });
+          if (!normalGroups[event.stroke]) normalGroups[event.stroke] = [];
+          normalGroups[event.stroke].push(event);
         }
-
-        card.appendChild(list);
-        container.appendChild(card);
       });
 
-      const specialEvents = appData.events.filter(e => e.special);
-      if (specialEvents.length > 0) {
-        const specialCard = document.createElement("div");
-        specialCard.className = "group-card";
+      let html = "";
 
-        const title = document.createElement("h3");
-        title.className = "group-title";
-        title.textContent = "Other";
-        specialCard.appendChild(title);
+      defaultStrokes.forEach(stroke => {
+        const list = (normalGroups[stroke] || []).sort((a, b) => compareDistance(a.distance, b.distance));
 
-        const list = document.createElement("div");
-        list.className = "button-list";
+        html += `
+          <div class="event-group">
+            <div class="event-group-title">${stroke}</div>
+            <div class="event-list">
+              ${list.map(e => `
+                <button class="event-btn" onclick="openEvent('${escapeQuotes(e.id)}')">${e.distance}</button>
+              `).join("") || `<div class="small">No events yet</div>`}
+            </div>
+          </div>
+        `;
+      });
 
-        specialEvents.forEach(event => {
-          const btn = document.createElement("button");
-          btn.className = "event-btn";
-          const best = getBestTime(event);
-          btn.innerHTML = `<div>${escapeHtml(event.distance)}</div><div class="small">Best: ${best || "No times yet"}</div>`;
-          btn.onclick = () => openEvent(event.id);
-          list.appendChild(btn);
-        });
-
-        specialCard.appendChild(list);
-        container.appendChild(specialCard);
+      if (specials.length) {
+        html += `
+          <div class="event-group">
+            <div class="event-group-title">Other</div>
+            <div class="event-list">
+              ${specials.map(e => `
+                <button class="event-btn" onclick="openEvent('${escapeQuotes(e.id)}')">${e.label}</button>
+              `).join("")}
+            </div>
+          </div>
+        `;
       }
+
+      container.innerHTML = html;
     }
 
     function compareDistance(a, b) {
       const na = parseInt(a, 10);
       const nb = parseInt(b, 10);
-      if (Number.isNaN(na) || Number.isNaN(nb)) return a.localeCompare(b);
-      return na - nb;
+
+      if (!isNaN(na) && !isNaN(nb)) return na - nb;
+      return a.localeCompare(b);
+    }
+
+    function escapeQuotes(text) {
+      return text.replace(/'/g, "\\'");
     }
 
     function openEvent(eventId) {
       currentEventId = eventId;
-      const event = appData.events.find(e => e.id === eventId);
-      if (!event) return;
-
-      document.getElementById("eventTitle").textContent = event.special
-        ? event.distance
-        : `${event.stroke} - ${event.distance}`;
-
-      document.getElementById("eventSubtitle").textContent = event.special
-        ? "Individual Medley event"
-        : `${event.stroke} event`;
-
-      const best = getBestTime(event);
-      document.getElementById("bestTimeDisplay").textContent = best || "No times yet";
-
-      renderEntriesTable(event);
-      drawChart(event);
-
-      document.getElementById("entryMessage").textContent = "";
-      document.getElementById("entryTime").value = "";
-      document.getElementById("entryDate").valueAsDate = new Date();
-
+      renderEventPage();
       showScreen("eventScreen");
     }
 
     function goBackToDashboard() {
-      renderDashboard();
+      renderGroups();
       showScreen("dashboardScreen");
     }
 
-    function parseTimeToSeconds(timeStr) {
-      const value = timeStr.trim();
+    function renderEventPage() {
+      const data = getData();
+      const event = data.events.find(e => e.id === currentEventId);
+      const entries = (data.entries[currentEventId] || []).slice().sort((a, b) => new Date(a.date) - new Date(b.date));
 
-      if (/^\d+(\.\d+)?$/.test(value)) {
-        return parseFloat(value);
+      document.getElementById("eventTitle").textContent = event.label;
+      document.getElementById("eventSubtitle").textContent = currentUser;
+
+      const best = getBestTime(entries);
+      document.getElementById("bestTimeDisplay").textContent = best !== null ? formatSeconds(best) : "No times yet";
+
+      renderEntriesTable(entries);
+      drawChart(entries);
+
+      const today = new Date().toISOString().split("T")[0];
+      document.getElementById("entryDate").value = today;
+      document.getElementById("entryTime").value = "";
+      document.getElementById("entryMessage").textContent = "";
+      document.getElementById("entryMessage").className = "message";
+    }
+
+    function addEntry() {
+      const date = document.getElementById("entryDate").value;
+      const timeText = document.getElementById("entryTime").value.trim();
+      const msg = document.getElementById("entryMessage");
+
+      if (!date || !timeText) {
+        msg.className = "message error";
+        msg.textContent = "Enter a date and a time.";
+        return;
       }
 
-      if (/^\d+:\d+(\.\d+)?$/.test(value)) {
-        const [minPart, secPart] = value.split(":");
+      const seconds = parseTimeToSeconds(timeText);
+      if (seconds === null) {
+        msg.className = "message error";
+        msg.textContent = "Use a time like 29.84 or 1:12.43";
+        return;
+      }
+
+      const data = getData();
+      if (!data.entries[currentEventId]) data.entries[currentEventId] = [];
+
+      data.entries[currentEventId].push({
+        date,
+        time: timeText,
+        seconds
+      });
+
+      saveData(data);
+      renderEventPage();
+
+      msg.className = "message success";
+      msg.textContent = "Time saved.";
+    }
+
+    function renderEntriesTable(entries) {
+      const body = document.getElementById("entriesTableBody");
+
+      if (!entries.length) {
+        body.innerHTML = `<tr><td colspan="2" class="small">No entries yet.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = entries
+        .slice()
+        .sort((a, b) => new Date(b.date) - new Date(a.date))
+        .map(entry => `
+          <tr>
+            <td>${entry.date}</td>
+            <td>${entry.time}</td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    function getBestTime(entries) {
+      if (!entries.length) return null;
+      return Math.min(...entries.map(e => e.seconds));
+    }
+
+    function parseTimeToSeconds(input) {
+      if (/^\d+(\.\d+)?$/.test(input)) {
+        return parseFloat(input);
+      }
+
+      if (/^\d+:\d+(\.\d+)?$/.test(input)) {
+        const [minPart, secPart] = input.split(":");
         return parseInt(minPart, 10) * 60 + parseFloat(secPart);
       }
 
       return null;
     }
 
-    function formatSeconds(seconds) {
-      if (seconds == null || Number.isNaN(seconds)) return "";
-
-      if (seconds >= 60) {
-        const minutes = Math.floor(seconds / 60);
-        const secs = (seconds % 60).toFixed(2).padStart(5, "0");
-        return `${minutes}:${secs}`;
+    function formatSeconds(totalSeconds) {
+      if (totalSeconds >= 60) {
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = (totalSeconds - mins * 60).toFixed(2).padStart(5, "0");
+        return `${mins}:${secs}`;
       }
-
-      return seconds.toFixed(2);
+      return totalSeconds.toFixed(2);
     }
 
-    function getBestTime(event) {
-      if (!event.entries || event.entries.length === 0) return null;
-      let best = Math.min(...event.entries.map(e => e.seconds));
-      return formatSeconds(best);
-    }
-
-    function addEntry() {
-      const date = document.getElementById("entryDate").value;
-      const timeStr = document.getElementById("entryTime").value.trim();
-      const msg = document.getElementById("entryMessage");
-
-      if (!date || !timeStr) {
-        msg.textContent = "Please enter both date and time.";
-        msg.className = "message error";
-        return;
-      }
-
-      const seconds = parseTimeToSeconds(timeStr);
-      if (seconds == null) {
-        msg.textContent = "Invalid time format. Use 32.45 or 1:08.22";
-        msg.className = "message error";
-        return;
-      }
-
-      const event = appData.events.find(e => e.id === currentEventId);
-      if (!event) return;
-
-      event.entries.push({
-        date,
-        time: timeStr,
-        seconds
-      });
-
-      event.entries.sort((a, b) => new Date(a.date) - new Date(b.date));
-
-      saveData();
-      openEvent(currentEventId);
-
-      msg.textContent = "Entry saved.";
-      msg.className = "message success";
-    }
-
-    function renderEntriesTable(event) {
-      const tbody = document.getElementById("entriesTableBody");
-      tbody.innerHTML = "";
-
-      if (!event.entries || event.entries.length === 0) {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td colspan="3" class="small">No entries yet.</td>`;
-        tbody.appendChild(tr);
-        return;
-      }
-
-      event.entries.forEach(entry => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${escapeHtml(entry.date)}</td>
-          <td>${escapeHtml(formatSeconds(entry.seconds))}</td>
-          <td>${entry.seconds.toFixed(2)}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function drawChart(event) {
+    function drawChart(entries) {
       const canvas = document.getElementById("progressChart");
       const ctx = canvas.getContext("2d");
 
-      const ratio = window.devicePixelRatio || 1;
-      const displayWidth = canvas.clientWidth || 700;
-      const displayHeight = 300;
-      canvas.width = displayWidth * ratio;
-      canvas.height = displayHeight * ratio;
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const width = canvas.width;
+      const height = canvas.height;
 
-      ctx.clearRect(0, 0, displayWidth, displayHeight);
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "#091423";
+      ctx.fillRect(0, 0, width, height);
 
-      ctx.fillStyle = "#08111f";
-      ctx.fillRect(0, 0, displayWidth, displayHeight);
+      if (!entries.length) {
+        ctx.fillStyle = "#9db3cc";
+        ctx.font = "16px sans-serif";
+        ctx.fillText("No data yet", 20, 40);
+        return;
+      }
 
-      const padding = 38;
-      const width = displayWidth - padding * 2;
-      const height = displayHeight - padding * 2;
+      const sorted = entries.slice().sort((a, b) => new Date(a.date) - new Date(b.date));
+      const times = sorted.map(e => e.seconds);
 
-      ctx.strokeStyle = "#2f425d";
+      const min = Math.min(...times);
+      const max = Math.max(...times);
+      const pad = 34;
+      const graphW = width - pad * 2;
+      const graphH = height - pad * 2;
+
+      ctx.strokeStyle = "#28415f";
       ctx.lineWidth = 1;
 
       for (let i = 0; i <= 4; i++) {
-        const y = padding + (height / 4) * i;
+        const y = pad + (graphH / 4) * i;
         ctx.beginPath();
-        ctx.moveTo(padding, y);
-        ctx.lineTo(padding + width, y);
+        ctx.moveTo(pad, y);
+        ctx.lineTo(width - pad, y);
         ctx.stroke();
       }
 
       ctx.beginPath();
-      ctx.moveTo(padding, padding);
-      ctx.lineTo(padding, padding + height);
-      ctx.lineTo(padding + width, padding + height);
-      ctx.strokeStyle = "#6f85a1";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#58c4ff";
+      ctx.lineWidth = 3;
+
+      sorted.forEach((entry, index) => {
+        const x = sorted.length === 1
+          ? pad + graphW / 2
+          : pad + (index / (sorted.length - 1)) * graphW;
+
+        const range = max - min || 1;
+        const y = pad + ((entry.seconds - min) / range) * graphH;
+
+        if (index === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+
       ctx.stroke();
 
-      const entries = [...(event.entries || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
+      sorted.forEach((entry, index) => {
+        const x = sorted.length === 1
+          ? pad + graphW / 2
+          : pad + (index / (sorted.length - 1)) * graphW;
 
-      if (entries.length === 0) {
-        ctx.fillStyle = "#9fb0c8";
-        ctx.font = "14px -apple-system, BlinkMacSystemFont, Segoe UI, Arial";
-        ctx.fillText("No data yet", padding + 10, padding + 24);
-        return;
+        const range = max - min || 1;
+        const y = pad + ((entry.seconds - min) / range) * graphH;
+
+        ctx.beginPath();
+        ctx.fillStyle = "#4ade80";
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = "#cfe3f7";
+      ctx.font = "12px sans-serif";
+      ctx.fillText(`Best: ${formatSeconds(min)}`, 14, 18);
+      ctx.fillText(`Slowest: ${formatSeconds(max)}`, 14, height - 12);
+    }
+
+    function deleteAllData() {
+      const answer = prompt(`Type DELETE to remove all data for ${currentUser}.`);
+      if (answer !== "DELETE") return;
+
+      localStorage.removeItem(getStorageKey("data"));
+      ensureDefaults();
+      renderDistanceOptions();
+      renderGroups();
+
+      if (!document.getElementById("dashboardScreen").classList.contains("hidden")) {
+        alert("All data deleted.");
       }
+    }
 
-      const values = entries.map(e => e.seconds);
-      const min = Math.min(...values);
-      const max = Math.max(...values);
-      const range = Math.max(max - min, 1);
-
-      ctx.fillStyle = "#9fb0c8";
-      ctx.font = "12px -apple-system, BlinkMacSystemFont, Segoe UI, Arial";
-      ctx.fillText(formatSeconds(max), 6, padding + 4);
-      ctx.fillText(formatSeconds(min), 6, padding + height);
-
-      ctx.strokeStyle = "#4cc9ff";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-
-      entries.forEach((entry, index) =>
+    renderUserButtons();
+  </script>
+</body>
+</html>
