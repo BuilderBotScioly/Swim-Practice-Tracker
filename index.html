@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Swim Progress Tracker</title>
+  <style>
+    :root {
+      --bg: #08101d;
+      --panel: #101827;
+      --panel-2: #182235;
+      --card: #0d1524;
+      --text: #ecf3ff;
+      --muted: #9fb0c8;
+      --accent: #4cc9ff;
+      --accent-2: #38d27a;
+      --danger: #ff5d5d;
+      --border: #2a3950;
+      --shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      --radius: 18px;
+      --tap: 52px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #0a1221 0%, #08101d 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      min-height: 100%;
+    }
+
+    body {
+      padding:
+        calc(env(safe-area-inset-top) + 8px)
+        0
+        calc(env(safe-area-inset-bottom) + 18px)
+        0;
+    }
+
+    .hidden { display: none !important; }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .screen {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .panel {
+      width: 100%;
+      background: rgba(16, 24, 39, 0.98);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .login-card {
+      max-width: 420px;
+      padding: 20px;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 10px;
+      color: white;
+      line-height: 1.15;
+    }
+
+    h1 {
+      font-size: 1.7rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+    }
+
+    .subtitle, .small, .footer-note, .time-help {
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      font-size: 0.98rem;
+    }
+
+    label {
+      display: block;
+      margin: 14px 0 8px;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    input,
+    select,
+    button {
+      font: inherit;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="date"],
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: var(--tap);
+      padding: 14px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #0a1220;
+      color: var(--text);
+      outline: none;
+      font-size: 16px;
+    }
+
+    input::placeholder {
+      color: #8192ab;
+    }
+
+    button {
+      min-height: var(--tap);
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #042033;
+    }
+
+    .btn-secondary {
+      background: #2563eb;
+      color: white;
+    }
+
+    .btn-success {
+      background: var(--accent-2);
+      color: #052313;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-muted {
+      background: #334155;
+      color: white;
+    }
+
+    .row {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .dashboard-wrap,
+    .event-page {
+      padding: 14px;
+    }
+
+    .group-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .group-card,
+    .stat-card,
+    .chart-box,
+    .form-card,
+    table,
+    .danger-zone {
+      background: rgba(13, 21, 36, 0.98);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .group-card,
+    .stat-card,
+    .chart-box,
+    .form-card,
+    .danger-zone {
+      padding: 14px;
+    }
+
+    .group-title {
+      margin-bottom: 10px;
+    }
+
+    .button-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .event-btn {
+      width: 100%;
+      text-align: left;
+      background: #172338;
+      color: white;
+      border: 1px solid #30415d;
+      min-height: 52px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .toolbar button {
+      width: 100%;
+    }
+
+    .best-time {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #7dd3fc;
+      margin-top: 6px;
+      word-break: break-word;
+    }
+
+    .chart-box {
+      overflow-x: auto;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #08111f;
+      border-radius: 14px;
+      border: 1px solid #223148;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: rgba(13, 21, 36, 0.98);
+      margin-bottom: 18px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 420px;
+      border: none;
+      border-radius: 0;
+      margin: 0;
+      overflow: visible;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #243244;
+      text-align: left;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #0d1a2c;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .message {
+      margin-top: 10px;
+      min-height: 22px;
+      font-weight: 700;
+    }
+
+    .success { color: #57e58e; }
+    .error { color: #ff8d8d; }
+
+    .pill {
+      display: inline-block;
+      background: #0a1220;
+      border: 1px solid var(--border);
+      color: #d5e0ef;
+      border-radius: 999px;
+      padding: 8px 12px;
+      margin: 6px 8px 0 0;
+      font-size: 0.9rem;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      font-size: 0.92rem;
+    }
+
+    .danger-zone {
+      border-color: rgba(255, 93, 93, 0.45);
+      background: rgba(127, 29, 29, 0.18);
+      margin-top: 22px;
+    }
+
+    .muted-box {
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      font-size: 0.94rem;
+    }
+
+    .sticky-actions {
+      position: sticky;
+      bottom: calc(env(safe-area-inset-bottom) + 8px);
+      z-index: 5;
+      background: linear-gradient(180deg, rgba(8,16,29,0) 0%, rgba(8,16,29,0.92) 28%);
+      padding-top: 12px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 700px) {
+      .container {
+        padding: 18px;
+      }
+
+      .dashboard-wrap,
+      .event-page {
+        padding: 20px;
+      }
+
+      .topbar {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .row {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .row > * {
+        flex: 1 1 220px;
+      }
+
+      .toolbar {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .toolbar button {
+        width: auto;
+      }
+
+      .group-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .best-time {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="loginScreen" class="screen">
+    <div class="panel login-card">
+      <h1>Swim Progress Tracker</h1>
+      <p class="subtitle">Enter your username and password to continue.</p>
+
+      <label for="username">Username</label>
+      <input id="username" type="text" placeholder="Username" autocapitalize="none" />
+
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Password" autocapitalize="none" />
+
+      <div style="margin-top:18px;">
+        <button class="btn-primary" style="width:100%;" onclick="login()">Log In</button>
+      </div>
+
+      <div id="loginMessage" class="message"></div>
+      <div class="footer-note">Username: <b>Harvey</b> | Password: <b>Disco</b></div>
+    </div>
+  </section>
+
+  <section id="dashboardScreen" class="hidden">
+    <div class="container">
+      <div class="panel dashboard-wrap">
+        <div class="topbar">
+          <div>
+            <h1 style="margin-bottom:6px;">Your Swim Events</h1>
+            <div class="small">Tap an event to see your best time, graph, and entries.</div>
+          </div>
+          <div class="row" style="width:100%;">
+            <button class="btn-secondary" onclick="showAddEventForm()">Add New Event</button>
+            <button class="btn-muted" onclick="logout()">Log Out</button>
+          </div>
+        </div>
+
+        <div id="addEventBox" class="form-card hidden">
+          <h3>Add New Stroke + Distance</h3>
+          <div class="row">
+            <div>
+              <label for="strokeSelect">Stroke</label>
+              <select id="strokeSelect"></select>
+            </div>
+            <div>
+              <label for="distanceSelect">Distance</label>
+              <select id="distanceSelect"></select>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:12px;">
+            <div>
+              <label for="newDistanceInput">Add more distances</label>
+              <input id="newDistanceInput" type="text" placeholder="Example: 400 yards" />
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <button class="btn-success" onclick="addDistanceOption()">Add Distance To Dropdown</button>
+            <button class="btn-primary" onclick="createEvent()">OK - Create Event</button>
+            <button class="btn-muted" onclick="hideAddEventForm()">Cancel</button>
+          </div>
+
+          <div id="distanceList" class="small"></div>
+          <div id="addEventMessage" class="message"></div>
+        </div>
+
+        <div class="group-grid" id="groupsContainer"></div>
+
+        <div class="danger-zone">
+          <h3 style="margin-bottom:8px;">Delete All Data</h3>
+          <div class="small">This removes every event, every entry, and every extra distance saved in this browser.</div>
+          <div class="toolbar">
+            <button class="btn-danger" onclick="deleteAllData()">Delete All Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="eventScreen" class="hidden">
+    <div class="container">
+      <div class="panel event-page">
+        <div class="topbar">
+          <div>
+            <h1 id="eventTitle" style="margin-bottom:6px;">Event</h1>
+            <div class="small" id="eventSubtitle"></div>
+          </div>
+          <div class="row" style="width:100%;">
+            <button class="btn-muted" onclick="goBackToDashboard()">Back</button>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <h3>Your Best Time</h3>
+          <div id="bestTimeDisplay" class="best-time">No times yet</div>
+        </div>
+
+        <div class="chart-box">
+          <h3>Progress Graph</h3>
+          <canvas id="progressChart" width="700" height="300"></canvas>
+          <div class="muted-box">Lower times are better. Points are shown in date order.</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Seconds</th>
+              </tr>
+            </thead>
+            <tbody id="entriesTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="form-card">
+          <h3>Add New Entry</h3>
+          <div class="row">
+            <div>
+              <label for="entryDate">Date</label>
+              <input id="entryDate" type="date" />
+            </div>
+            <div>
+              <label for="entryTime">Time</label>
+              <input id="entryTime" type="text" placeholder="Example: 32.45 or 1:08.22" />
+              <div class="time-help">Use seconds like 32.45 or minutes:seconds like 1:08.22</div>
+            </div>
+          </div>
+
+          <div class="sticky-actions">
+            <div class="toolbar" style="margin-bottom:0;">
+              <button class="btn-primary" onclick="addEntry()">Save Entry</button>
+            </div>
+          </div>
+
+          <div id="entryMessage" class="message"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const STORAGE_KEY = "swimTrackerData_v2";
+    const LOGIN_USER = "Harvey";
+    const LOGIN_PASS = "Disco";
+
+    const defaultData = {
+      loggedIn: false,
+      distances: ["50 yards", "100 yards", "200 yards"],
+      events: [
+        { id: makeId(), stroke: "Freestyle", distance: "50 yards", entries: [] },
+        { id: makeId(), stroke: "Freestyle", distance: "100 yards", entries: [] },
+        { id: makeId(), stroke: "Backstroke", distance: "50 yards", entries: [] },
+        { id: makeId(), stroke: "Backstroke", distance: "100 yards", entries: [] },
+        { id: makeId(), stroke: "Breaststroke", distance: "50 yards", entries: [] },
+        { id: makeId(), stroke: "Breaststroke", distance: "100 yards", entries: [] },
+        { id: makeId(), stroke: "Butterfly", distance: "50 yards", entries: [] },
+        { id: makeId(), stroke: "Butterfly", distance: "100 yards", entries: [] },
+        { id: makeId(), stroke: "IM", distance: "200 IM", entries: [], special: true }
+      ]
+    };
+
+    const strokes = ["Freestyle", "Backstroke", "Breaststroke", "Butterfly"];
+    let appData = loadData();
+    let currentEventId = null;
+
+    function makeId() {
+      return "id_" + Math.random().toString(36).slice(2, 11);
+    }
+
+    function loadData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+        return JSON.parse(JSON.stringify(defaultData));
+      }
+
+      try {
+        const parsed = JSON.parse(saved);
+
+        if (!Array.isArray(parsed.distances)) parsed.distances = [...defaultData.distances];
+        if (!Array.isArray(parsed.events)) parsed.events = [...defaultData.events];
+        if (typeof parsed.loggedIn !== "boolean") parsed.loggedIn = false;
+
+        return parsed;
+      } catch {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+        return JSON.parse(JSON.stringify(defaultData));
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function showScreen(screenId) {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("dashboardScreen").classList.add("hidden");
+      document.getElementById("eventScreen").classList.add("hidden");
+      document.getElementById(screenId).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function login() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const msg = document.getElementById("loginMessage");
+
+      if (username === LOGIN_USER && password === LOGIN_PASS) {
+        appData.loggedIn = true;
+        saveData();
+        msg.textContent = "";
+        renderDashboard();
+        showScreen("dashboardScreen");
+      } else {
+        msg.textContent = "Incorrect username or password.";
+        msg.className = "message error";
+      }
+    }
+
+    function logout() {
+      appData.loggedIn = false;
+      saveData();
+      document.getElementById("password").value = "";
+      showScreen("loginScreen");
+    }
+
+    function showAddEventForm() {
+      document.getElementById("addEventBox").classList.remove("hidden");
+      populateStrokeSelect();
+      populateDistanceSelect();
+      renderDistancePills();
+      document.getElementById("addEventMessage").textContent = "";
+    }
+
+    function hideAddEventForm() {
+      document.getElementById("addEventBox").classList.add("hidden");
+      document.getElementById("newDistanceInput").value = "";
+      document.getElementById("addEventMessage").textContent = "";
+    }
+
+    function populateStrokeSelect() {
+      const select = document.getElementById("strokeSelect");
+      select.innerHTML = "";
+      strokes.forEach(stroke => {
+        const option = document.createElement("option");
+        option.value = stroke;
+        option.textContent = stroke;
+        select.appendChild(option);
+      });
+    }
+
+    function populateDistanceSelect() {
+      const select = document.getElementById("distanceSelect");
+      select.innerHTML = "";
+      appData.distances.forEach(distance => {
+        const option = document.createElement("option");
+        option.value = distance;
+        option.textContent = distance;
+        select.appendChild(option);
+      });
+    }
+
+    function renderDistancePills() {
+      const list = document.getElementById("distanceList");
+      list.innerHTML = '<div style="margin-top:8px;">Current distances:</div>' +
+        appData.distances.map(d => `<span class="pill">${escapeHtml(d)}</span>`).join("");
+    }
+
+    function addDistanceOption() {
+      const input = document.getElementById("newDistanceInput");
+      const value = input.value.trim();
+      const msg = document.getElementById("addEventMessage");
+
+      if (!value) {
+        msg.textContent = "Please enter a distance first.";
+        msg.className = "message error";
+        return;
+      }
+
+      const exists = appData.distances.some(d => d.toLowerCase() === value.toLowerCase());
+      if (exists) {
+        msg.textContent = "That distance is already in the dropdown.";
+        msg.className = "message error";
+        return;
+      }
+
+      appData.distances.push(value);
+      saveData();
+      populateDistanceSelect();
+      renderDistancePills();
+      input.value = "";
+      msg.textContent = "Distance added.";
+      msg.className = "message success";
+    }
+
+    function createEvent() {
+      const stroke = document.getElementById("strokeSelect").value;
+      const distance = document.getElementById("distanceSelect").value;
+      const msg = document.getElementById("addEventMessage");
+
+      const exists = appData.events.some(
+        e => !e.special &&
+        e.stroke.toLowerCase() === stroke.toLowerCase() &&
+        e.distance.toLowerCase() === distance.toLowerCase()
+      );
+
+      if (exists) {
+        msg.textContent = "That event already exists.";
+        msg.className = "message error";
+        return;
+      }
+
+      appData.events.push({
+        id: makeId(),
+        stroke,
+        distance,
+        entries: []
+      });
+
+      saveData();
+      renderDashboard();
+      msg.textContent = "Event created.";
+      msg.className = "message success";
+    }
+
+    function renderDashboard() {
+      const container = document.getElementById("groupsContainer");
+      container.innerHTML = "";
+
+      strokes.forEach(stroke => {
+        const events = appData.events
+          .filter(e => !e.special && e.stroke === stroke)
+          .sort((a, b) => compareDistance(a.distance, b.distance));
+
+        const card = document.createElement("div");
+        card.className = "group-card";
+
+        const title = document.createElement("h3");
+        title.className = "group-title";
+        title.textContent = stroke;
+        card.appendChild(title);
+
+        const list = document.createElement("div");
+        list.className = "button-list";
+
+        if (events.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "small";
+          empty.textContent = "No events yet.";
+          list.appendChild(empty);
+        } else {
+          events.forEach(event => {
+            const btn = document.createElement("button");
+            btn.className = "event-btn";
+            const best = getBestTime(event);
+            btn.innerHTML = `<div>${escapeHtml(event.distance)}</div><div class="small">Best: ${best || "No times yet"}</div>`;
+            btn.onclick = () => openEvent(event.id);
+            list.appendChild(btn);
+          });
+        }
+
+        card.appendChild(list);
+        container.appendChild(card);
+      });
+
+      const specialEvents = appData.events.filter(e => e.special);
+      if (specialEvents.length > 0) {
+        const specialCard = document.createElement("div");
+        specialCard.className = "group-card";
+
+        const title = document.createElement("h3");
+        title.className = "group-title";
+        title.textContent = "Other";
+        specialCard.appendChild(title);
+
+        const list = document.createElement("div");
+        list.className = "button-list";
+
+        specialEvents.forEach(event => {
+          const btn = document.createElement("button");
+          btn.className = "event-btn";
+          const best = getBestTime(event);
+          btn.innerHTML = `<div>${escapeHtml(event.distance)}</div><div class="small">Best: ${best || "No times yet"}</div>`;
+          btn.onclick = () => openEvent(event.id);
+          list.appendChild(btn);
+        });
+
+        specialCard.appendChild(list);
+        container.appendChild(specialCard);
+      }
+    }
+
+    function compareDistance(a, b) {
+      const na = parseInt(a, 10);
+      const nb = parseInt(b, 10);
+      if (Number.isNaN(na) || Number.isNaN(nb)) return a.localeCompare(b);
+      return na - nb;
+    }
+
+    function openEvent(eventId) {
+      currentEventId = eventId;
+      const event = appData.events.find(e => e.id === eventId);
+      if (!event) return;
+
+      document.getElementById("eventTitle").textContent = event.special
+        ? event.distance
+        : `${event.stroke} - ${event.distance}`;
+
+      document.getElementById("eventSubtitle").textContent = event.special
+        ? "Individual Medley event"
+        : `${event.stroke} event`;
+
+      const best = getBestTime(event);
+      document.getElementById("bestTimeDisplay").textContent = best || "No times yet";
+
+      renderEntriesTable(event);
+      drawChart(event);
+
+      document.getElementById("entryMessage").textContent = "";
+      document.getElementById("entryTime").value = "";
+      document.getElementById("entryDate").valueAsDate = new Date();
+
+      showScreen("eventScreen");
+    }
+
+    function goBackToDashboard() {
+      renderDashboard();
+      showScreen("dashboardScreen");
+    }
+
+    function parseTimeToSeconds(timeStr) {
+      const value = timeStr.trim();
+
+      if (/^\d+(\.\d+)?$/.test(value)) {
+        return parseFloat(value);
+      }
+
+      if (/^\d+:\d+(\.\d+)?$/.test(value)) {
+        const [minPart, secPart] = value.split(":");
+        return parseInt(minPart, 10) * 60 + parseFloat(secPart);
+      }
+
+      return null;
+    }
+
+    function formatSeconds(seconds) {
+      if (seconds == null || Number.isNaN(seconds)) return "";
+
+      if (seconds >= 60) {
+        const minutes = Math.floor(seconds / 60);
+        const secs = (seconds % 60).toFixed(2).padStart(5, "0");
+        return `${minutes}:${secs}`;
+      }
+
+      return seconds.toFixed(2);
+    }
+
+    function getBestTime(event) {
+      if (!event.entries || event.entries.length === 0) return null;
+      let best = Math.min(...event.entries.map(e => e.seconds));
+      return formatSeconds(best);
+    }
+
+    function addEntry() {
+      const date = document.getElementById("entryDate").value;
+      const timeStr = document.getElementById("entryTime").value.trim();
+      const msg = document.getElementById("entryMessage");
+
+      if (!date || !timeStr) {
+        msg.textContent = "Please enter both date and time.";
+        msg.className = "message error";
+        return;
+      }
+
+      const seconds = parseTimeToSeconds(timeStr);
+      if (seconds == null) {
+        msg.textContent = "Invalid time format. Use 32.45 or 1:08.22";
+        msg.className = "message error";
+        return;
+      }
+
+      const event = appData.events.find(e => e.id === currentEventId);
+      if (!event) return;
+
+      event.entries.push({
+        date,
+        time: timeStr,
+        seconds
+      });
+
+      event.entries.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      saveData();
+      openEvent(currentEventId);
+
+      msg.textContent = "Entry saved.";
+      msg.className = "message success";
+    }
+
+    function renderEntriesTable(event) {
+      const tbody = document.getElementById("entriesTableBody");
+      tbody.innerHTML = "";
+
+      if (!event.entries || event.entries.length === 0) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td colspan="3" class="small">No entries yet.</td>`;
+        tbody.appendChild(tr);
+        return;
+      }
+
+      event.entries.forEach(entry => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(entry.date)}</td>
+          <td>${escapeHtml(formatSeconds(entry.seconds))}</td>
+          <td>${entry.seconds.toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function drawChart(event) {
+      const canvas = document.getElementById("progressChart");
+      const ctx = canvas.getContext("2d");
+
+      const ratio = window.devicePixelRatio || 1;
+      const displayWidth = canvas.clientWidth || 700;
+      const displayHeight = 300;
+      canvas.width = displayWidth * ratio;
+      canvas.height = displayHeight * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      ctx.clearRect(0, 0, displayWidth, displayHeight);
+
+      ctx.fillStyle = "#08111f";
+      ctx.fillRect(0, 0, displayWidth, displayHeight);
+
+      const padding = 38;
+      const width = displayWidth - padding * 2;
+      const height = displayHeight - padding * 2;
+
+      ctx.strokeStyle = "#2f425d";
+      ctx.lineWidth = 1;
+
+      for (let i = 0; i <= 4; i++) {
+        const y = padding + (height / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(padding, y);
+        ctx.lineTo(padding + width, y);
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(padding, padding);
+      ctx.lineTo(padding, padding + height);
+      ctx.lineTo(padding + width, padding + height);
+      ctx.strokeStyle = "#6f85a1";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      const entries = [...(event.entries || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      if (entries.length === 0) {
+        ctx.fillStyle = "#9fb0c8";
+        ctx.font = "14px -apple-system, BlinkMacSystemFont, Segoe UI, Arial";
+        ctx.fillText("No data yet", padding + 10, padding + 24);
+        return;
+      }
+
+      const values = entries.map(e => e.seconds);
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const range = Math.max(max - min, 1);
+
+      ctx.fillStyle = "#9fb0c8";
+      ctx.font = "12px -apple-system, BlinkMacSystemFont, Segoe UI, Arial";
+      ctx.fillText(formatSeconds(max), 6, padding + 4);
+      ctx.fillText(formatSeconds(min), 6, padding + height);
+
+      ctx.strokeStyle = "#4cc9ff";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+
+      entries.forEach((entry, index) =>
